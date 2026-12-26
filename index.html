@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSS Liquid Glass Generator — Spatial Specular Studio</title>
+  <meta name="description" content="Floating workspace studio to craft modern CSS liquid glassmorphism surfaces with specular borders, refraction glow, WCAG contrast checks, and instant CSS/Tailwind export." />
+  <meta property="og:title" content="CSS Liquid Glass Generator" />
+  <meta property="og:description" content="Interactive liquid glass surface composer with real-time backdrop presets, contrast meter, and CSS/JSON/CSV export." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: ['selector', '[data-theme="dark"]'],
+      corePlugins: { preflight: false }
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="https://unpkg.com/lucide@0.475.0/dist/umd/lucide.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <!-- Floating Top Pill Dock -->
+  <header class="floating-topbar" role="banner">
+    <div class="brand-pill">
+      <div class="brand-orb" aria-hidden="true">
+        <i data-lucide="droplets"></i>
+      </div>
+      <div>
+        <h1>CSS Liquid Glass Generator</h1>
+        <p>Spatial Specular &amp; Glassmorphism Studio</p>
+      </div>
+    </div>
+
+    <div class="dock-toolbar" role="toolbar" aria-label="Studio toolbar">
+      <button type="button" id="btn-demo" class="dock-btn" title="Load signature liquid glass preset">
+        <i data-lucide="sparkles" aria-hidden="true"></i>
+        <span class="hide-mobile">Load Demo</span>
+      </button>
+
+      <button type="button" id="btn-save-preset" class="dock-btn dock-btn-accent" title="Save current glass recipe to presets">
+        <i data-lucide="bookmark-plus" aria-hidden="true"></i>
+        <span class="hide-mobile">Save Recipe</span>
+      </button>
+
+      <button type="button" id="btn-export-csv" class="dock-btn" title="Export glass parameters CSV">
+        <i data-lucide="file-spreadsheet" aria-hidden="true"></i>
+        <span class="hide-mobile">CSV</span>
+      </button>
+
+      <button type="button" id="btn-export-json" class="dock-btn" title="Export JSON recipe">
+        <i data-lucide="download" aria-hidden="true"></i>
+      </button>
+
+      <button type="button" id="btn-import-json" class="dock-btn" title="Import JSON recipe" aria-label="Import JSON recipe">
+        <i data-lucide="upload" aria-hidden="true"></i>
+      </button>
+      <input type="file" id="import-json-input" accept=".json,application/json" hidden />
+
+      <button type="button" id="btn-print" class="dock-btn" title="Print / Export PDF spec sheet" aria-label="Print spec sheet">
+        <i data-lucide="printer" aria-hidden="true"></i>
+      </button>
+
+      <button type="button" id="btn-reset" class="dock-btn" title="Reset parameters" aria-label="Reset parameters">
+        <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+      </button>
+
+      <button type="button" id="btn-sound" class="dock-btn" aria-label="Toggle sound effects" aria-pressed="true" title="Sound effects">
+        <i data-lucide="volume-2" id="sound-icon" aria-hidden="true"></i>
+      </button>
+
+      <button type="button" id="btn-theme" class="dock-btn" aria-label="Toggle theme" aria-pressed="false" title="Toggle theme">
+        <i data-lucide="moon" id="theme-icon" aria-hidden="true"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Full-Screen Floating Workspace Stage -->
+  <main class="spatial-stage" role="main">
+    <!-- Left Floating Inspector Dock -->
+    <aside class="floating-panel inspector-dock" aria-label="Glass surface controls">
+      <div class="panel-head">
+        <h2><i data-lucide="sliders-horizontal" aria-hidden="true"></i> Optics &amp; Material</h2>
+        <button type="button" id="btn-toggle-inspector" class="icon-mini mobile-only" aria-expanded="true" aria-label="Collapse controls">
+          <i data-lucide="chevron-up" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div id="inspector-body" class="inspector-body">
+        <div class="preset-strip" role="group" aria-label="Curated glass recipes">
+          <button type="button" class="recipe-chip active" data-recipe="apple-liquid">Liquid Frost</button>
+          <button type="button" class="recipe-chip" data-recipe="obsidian-smoke">Obsidian Tint</button>
+          <button type="button" class="recipe-chip" data-recipe="aqua-prism">Aqua Prism</button>
+          <button type="button" class="recipe-chip" data-recipe="warm-mica">Warm Mica</button>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-row">
+            <label for="ctrl-blur">Backdrop Blur</label>
+            <output id="val-blur" class="mono-val">22px</output>
+          </div>
+          <input id="ctrl-blur" type="range" min="0" max="48" value="22" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-row">
+            <label for="ctrl-saturate">Color Saturation</label>
+            <output id="val-saturate" class="mono-val">180%</output>
+          </div>
+          <input id="ctrl-saturate" type="range" min="80" max="260" value="180" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-row">
+            <label for="ctrl-opacity">Surface Tint Opacity</label>
+            <output id="val-opacity" class="mono-val">0.20</output>
+          </div>
+          <input id="ctrl-opacity" type="range" min="2" max="75" value="20" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-row">
+            <label for="ctrl-radius">Corner Radius</label>
+            <output id="val-radius" class="mono-val">24px</output>
+          </div>
+          <input id="ctrl-radius" type="range" min="0" max="48" value="24" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-row">
+            <label for="ctrl-specular">Specular Rim Intensity</label>
+            <output id="val-specular" class="mono-val">0.55</output>
+          </div>
+          <input id="ctrl-specular" type="range" min="0" max="100" value="55" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-row">
+            <label for="ctrl-angle">Light Specular Angle</label>
+            <output id="val-angle" class="mono-val">135deg</output>
+          </div>
+          <input id="ctrl-angle" type="range" min="0" max="360" value="135" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-row">
+            <label for="ctrl-shadow">Elevation Shadow</label>
+            <output id="val-shadow" class="mono-val">28px</output>
+          </div>
+          <input id="ctrl-shadow" type="range" min="0" max="64" value="28" />
+        </div>
+
+        <div class="color-row">
+          <div class="color-field">
+            <label for="ctrl-tint">Glass Tint</label>
+            <input id="ctrl-tint" type="color" value="#ffffff" />
+          </div>
+          <div class="color-field">
+            <label for="ctrl-text-color">Ink Color</label>
+            <input id="ctrl-text-color" type="color" value="#ffffff" />
+          </div>
+          <div class="color-field">
+            <label for="ctrl-noise">Surface Grain</label>
+            <input id="ctrl-noise" type="checkbox" checked />
+          </div>
+        </div>
+
+        <div id="saved-recipes-wrap" class="saved-recipes" hidden>
+          <span class="mini-heading">Saved Custom Recipes</span>
+          <div id="saved-recipes-list" class="preset-strip"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Interactive Canvas Stage -->
+    <section class="canvas-stage" aria-label="Interactive liquid glass stage">
+      <div id="stage-backdrop" class="stage-backdrop backdrop-aurora">
+        <div class="orb orb-a" aria-hidden="true"></div>
+        <div class="orb orb-b" aria-hidden="true"></div>
+        <div class="orb orb-c" aria-hidden="true"></div>
+
+        <!-- Draggable Liquid Glass Preview Assembly -->
+        <div id="glass-draggable" class="glass-assembly" tabindex="0" aria-label="Draggable liquid glass card preview (use mouse or arrow keys)">
+          <article id="glass-card" class="glass-preview-card">
+            <div class="glass-specular-edge" aria-hidden="true"></div>
+            <div class="glass-grain" aria-hidden="true"></div>
+            <header class="glass-card-top">
+              <span class="glass-badge">
+                <i data-lucide="sparkles" aria-hidden="true"></i>
+                Liquid Layer · 01
+              </span>
+              <span class="glass-drag-hint">Drag anywhere</span>
+            </header>
+            <h3 class="glass-card-title">Refractive Surface</h3>
+            <p class="glass-card-copy">
+              Translucent depth built with layered backdrop saturation, angled specular rim lighting, and crisp inner edge luminance.
+            </p>
+            <div class="glass-metrics-row">
+              <div class="glass-mini-pill">
+                <span>Blur</span>
+                <strong id="card-metric-blur">22px</strong>
+              </div>
+              <div class="glass-mini-pill">
+                <span>Saturate</span>
+                <strong id="card-metric-sat">180%</strong>
+              </div>
+              <div class="glass-mini-pill">
+                <span>Contrast</span>
+                <strong id="card-metric-contrast">AA</strong>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Bottom Floating Backdrop Switcher Pill -->
+      <div class="backdrop-pill-bar" role="group" aria-label="Stage backdrop selector">
+        <span class="pill-label">Stage Scene:</span>
+        <button type="button" class="scene-btn active" data-scene="aurora">Aurora Mesh</button>
+        <button type="button" class="scene-btn" data-scene="botanical">Teal Botanical</button>
+        <button type="button" class="scene-btn" data-scene="sunset">Coral Prism</button>
+        <button type="button" class="scene-btn" data-scene="architectural">Studio Grid</button>
+        <button type="button" id="btn-center-card" class="scene-btn" title="Re-center glass card">Center Card</button>
+      </div>
+    </section>
+
+    <!-- Right Floating Output & Telemetry Dock -->
+    <aside class="floating-panel output-dock" aria-label="Generated CSS and Optical Profile">
+      <div class="panel-head">
+        <h2><i data-lucide="code-2" aria-hidden="true"></i> Code &amp; Optics</h2>
+        <div class="code-tabs" role="tablist">
+          <button type="button" role="tab" class="code-tab active" data-format="css" aria-selected="true">CSS</button>
+          <button type="button" role="tab" class="code-tab" data-format="tailwind" aria-selected="false">Tailwind</button>
+        </div>
+      </div>
+
+      <div class="code-box-wrap">
+        <pre id="code-output" class="code-output" aria-label="Generated stylesheet code"></pre>
+        <button type="button" id="btn-copy-code" class="copy-fab">
+          <i data-lucide="copy" aria-hidden="true"></i>
+          <span>Copy Snippet</span>
+        </button>
+      </div>
+
+      <div class="contrast-card" role="status" aria-live="polite">
+        <div>
+          <span class="mini-heading">Estimated Readability</span>
+          <strong id="contrast-status">Balanced Luminance</strong>
+        </div>
+        <span id="contrast-badge" class="contrast-pill">WCAG Check</span>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-card-head">
+          <h3>Optical Balance Profile</h3>
+          <button type="button" id="btn-toggle-table" class="icon-mini" aria-pressed="false" title="Toggle table view">
+            <i data-lucide="table" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div id="chart-wrap" class="chart-wrap">
+          <canvas id="optics-chart" aria-label="Optical property balance chart"></canvas>
+        </div>
+        <div id="chart-table" class="chart-table" hidden></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Confirm Modal -->
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
+    <div class="modal-box">
+      <h3 id="confirm-title">Reset Glass Studio</h3>
+      <p>Restore the default Liquid Frost parameters and re-center the stage card?</p>
+      <div class="modal-actions">
+        <button type="button" id="confirm-cancel" class="dock-btn">Cancel</button>
+        <button type="button" id="confirm-ok" class="dock-btn dock-btn-accent">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-stack" class="toast-stack" role="status" aria-live="polite"></div>
+</body>
+</html>
